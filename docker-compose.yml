@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+
+  asr-service:
+    build: .
+    command: python services/asr_service.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  translation-service:
+    build: .
+    command: python services/translation_service.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  ai-service:
+    build: .
+    command: python services/ai_service.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  reverse-translation-service:
+    build: .
+    command: python services/reverse_translation_service.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  tts-service:
+    build: .
+    command: python services/tts_service.py
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+
+  client-service:
+    build: .
+    command: python services/client_service.py
+    depends_on:
+      - rabbitmq
+      - asr-service
+      - translation-service
+      - ai-service
+      - reverse-translation-service
+      - tts-service
+    ports:
+      - "7860:7860"
+    environment:
+      - RABBITMQ_HOST=rabbitmq
